@@ -336,8 +336,8 @@ function render() {
     [s.bali_headcount, 'Coming to Bali', 'people, including plus-ones'],
     [s.replies, 'Replies', `${s.replies_attending || 0} yes · ${s.replies_declining || 0} no`],
     [s.plus_ones, 'Plus-ones', 'bringing a guest'],
-    [s.staying_at_resort, 'At the resort', 'Swiss-Belresort Pecatu'],
-    [s.shuttle_seats, 'Shuttle seats', 'hotel ↔ venue'],
+    [s.dietary_replies ?? s.replies_with_dietary_notes, 'Dietary notes', 'replies with a note'],
+    [s.shuttle_seats, 'Shuttle seats', 'from Swiss-Belresort'],
     [s.hk_replies_yes, 'Hong Kong', 'replies saying yes']
   ];
   $('stats').replaceChildren(...stats.map(([n, label, sub]) =>
@@ -420,16 +420,16 @@ function guestTab() {
     const q = guestQuery.toLowerCase();
     const rows = (data.replies || []).filter(r =>
       (guestFilter === 'all' || r.bali === guestFilter) &&
-      (!q || [r.name, r.guest2, r.email, r.diet, r.message, r.song].some(v => v && String(v).toLowerCase().includes(q))));
+      (!q || [r.name, r.guest2, r.email, r.phone, r.diet, r.message, r.song].some(v => v && String(v).toLowerCase().includes(q))));
     list.replaceChildren(table([
       { label: 'Name', cls: 'title', get: r => r.name },
       { label: 'Bali', get: r => yesNo(r.bali) },
       { label: 'Plus-one', get: r => r.guest2 },
       { label: 'Main(s)', get: r => [r.main1, r.main2].filter(Boolean).join(' / ') },
       { label: 'Dietary', get: r => r.diet },
-      { label: 'Resort', get: r => r.bali === 'yes' ? yesNo(r.hotel) : '' },
       { label: 'Shuttle', get: r => r.bali === 'yes' ? yesNo(r.shuttle) : '' },
       { label: 'Hong Kong', get: r => yesNo(r.hong_kong) },
+      { label: 'Phone', get: r => r.phone },
       { label: 'Email', get: r => r.email },
       { label: 'Replied', get: r => fmtWhen(r.updated_at) }
     ], rows, (data.replies || []).length ? 'No guests match that search.' : 'No replies yet.'));
@@ -447,11 +447,11 @@ const dietTab = () => table([
 ], data.dietary || [], 'No dietary notes yet.');
 const shuttleTab = () => table([
   { label: 'Passenger', cls: 'title', get: r => r.guest_name },
-  { label: 'Party of', get: r => r.invited_by },
-  { label: 'At the resort', get: r => yesNo(r.staying_at_resort) }
+  { label: 'Party of', get: r => r.invited_by }
 ], data.shuttle || [], 'Nobody has asked for the shuttle yet.');
 const hkTab = () => table([
   { label: 'Name', cls: 'title', get: r => r.name },
+  { label: 'Phone', get: r => r.phone },
   { label: 'Email', get: r => r.email },
   { label: 'Also in Bali', get: r => yesNo(r.also_coming_to_bali) }
 ], data.hong_kong || [], 'No Hong Kong replies yet.');
@@ -473,8 +473,8 @@ function msgTab() {
 
 /* ---------- Spreadsheet download (opens in Excel, Numbers, Google Sheets) ---------- */
 function downloadCsv() {
-  const cols = ['name','email','bali','party','guest2','main1','main2','diet','hotel','shuttle','song','status','hong_kong','message','created_at','updated_at','edit_count'];
-  const head = ['Name','Email','Bali','Party size','Plus-one','Main','Plus-one main','Dietary','Resort','Shuttle','Song','Status','Hong Kong','Message','First replied','Last changed','Times edited'];
+  const cols = ['name','phone','email','bali','party','guest2','main1','main2','diet','shuttle','song','status','hong_kong','message','created_at','updated_at','edit_count'];
+  const head = ['Name','Phone','Email','Bali','Party size','Plus-one','Main','Plus-one main','Dietary','Shuttle','Song','Status','Hong Kong','Message','First replied','Last changed','Times edited'];
   const cell = v => { let s = v == null ? '' : String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const rows = [head.map(cell).join(','), ...(data.replies || []).map(r => cols.map(c => cell(r[c])).join(','))];
   const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -487,14 +487,14 @@ function downloadCsv() {
 function demoData() {
   const t = d => new Date(Date.now() - d * 864e5).toISOString();
   const replies = [
-    { name: 'Amy Lee', email: 'amy@example.com', bali: 'yes', party: 2, guest2: 'Ben Lee', main1: 'Baked Miso Cod', main2: 'Wagyu Picanha with Bone Marrow', diet: 'No pork for Amy', hotel: 'yes', shuttle: 'yes', song: 'September', status: 'Off the market', hong_kong: 'yes', message: 'So happy for you both! Can’t wait for Bali.', created_at: t(9), updated_at: t(2), edit_count: 1 },
-    { name: 'Chris Wong', email: null, bali: 'yes', party: 1, guest2: null, main1: 'Miso Eggplant', main2: null, diet: 'Vegetarian', hotel: 'no', shuttle: 'no', song: 'Dancing Queen', status: 'Single and ready to mingle', hong_kong: 'no', message: null, created_at: t(7), updated_at: t(7), edit_count: 0 },
+    { name: 'Amy Lee', phone: '+852 9123 4567', email: 'amy@example.com', bali: 'yes', party: 2, guest2: 'Ben Lee', main1: 'Fish', main2: 'Meat', diet: 'No pork for Amy', hotel: 'yes', shuttle: 'yes', song: 'September', status: 'Off the market', hong_kong: 'yes', message: 'So happy for you both! Can’t wait for Bali.', created_at: t(9), updated_at: t(2), edit_count: 1 },
+    { name: 'Chris Wong', email: null, bali: 'yes', party: 1, guest2: null, main1: 'Vegetarian', main2: null, diet: 'Vegetarian', hotel: 'no', shuttle: 'no', song: 'Dancing Queen', status: 'Single and ready to mingle', hong_kong: 'no', message: null, created_at: t(7), updated_at: t(7), edit_count: 0 },
     { name: 'Dana Ho', email: 'dana@example.com', bali: 'no', party: 0, guest2: null, main1: null, main2: null, diet: null, hotel: null, shuttle: null, song: null, status: null, hong_kong: 'yes', message: 'Sorry I’ll miss Bali, see you in Hong Kong!', created_at: t(6), updated_at: t(6), edit_count: 0 },
-    { name: 'Eric Tan', email: 'eric@example.com', bali: 'yes', party: 2, guest2: 'Fiona Tan', main1: 'Grilled Jumbo Prawns', main2: 'Grilled Jumbo Prawns', diet: null, hotel: 'yes', shuttle: 'yes', song: 'september', status: 'Off the market', hong_kong: 'yes', message: null, created_at: t(4), updated_at: t(4), edit_count: 0 },
-    { name: 'Grace Lau', email: 'grace@example.com', bali: 'yes', party: 1, guest2: null, main1: 'Wagyu Picanha with Bone Marrow', main2: null, diet: 'Shellfish allergy', hotel: 'yes', shuttle: 'no', song: null, status: 'Going with the flow', hong_kong: 'no', message: 'Congratulations!!', created_at: t(1), updated_at: t(1), edit_count: 0 }
+    { name: 'Eric Tan', phone: '+61 412 345 678', email: 'eric@example.com', bali: 'yes', party: 2, guest2: 'Fiona Tan', main1: 'Fish', main2: 'Fish', diet: null, hotel: 'yes', shuttle: 'yes', song: 'september', status: 'Off the market', hong_kong: 'yes', message: null, created_at: t(4), updated_at: t(4), edit_count: 0 },
+    { name: 'Grace Lau', email: 'grace@example.com', bali: 'yes', party: 1, guest2: null, main1: 'Meat', main2: null, diet: 'Shellfish allergy', hotel: 'yes', shuttle: 'no', song: null, status: 'Going with the flow', hong_kong: 'no', message: 'Congratulations!!', created_at: t(1), updated_at: t(1), edit_count: 0 }
   ];
   const guests = replies.filter(r => r.bali === 'yes').flatMap(r => [{ n: r.name, m: r.main1, h: r.hotel, s: r.shuttle, by: r.name }].concat(r.party === 2 ? [{ n: r.guest2, m: r.main2, h: r.hotel, s: r.shuttle, by: r.name }] : []));
-  const menu = ['Wagyu Picanha with Bone Marrow', 'Baked Miso Cod', 'Grilled Jumbo Prawns', 'Miso Eggplant'];
+  const menu = ['Meat', 'Fish', 'Vegetarian'];
   const days = {}; replies.forEach(r => { const d = r.created_at.slice(0, 10); days[d] = (days[d] || 0) + 1; });
   let run = 0;
   return {
@@ -504,7 +504,7 @@ function demoData() {
     mains: menu.map(m => ({ main: m, plates: guests.filter(g => g.m === m).length })),
     dietary: replies.filter(r => r.diet).map(r => ({ name: r.name, plus_one: r.guest2, main1: r.main1, main2: r.main2, diet: r.diet })),
     shuttle: guests.filter(g => g.s === 'yes').map(g => ({ guest_name: g.n, invited_by: g.by, staying_at_resort: g.h === 'yes' })),
-    hong_kong: replies.filter(r => r.hong_kong === 'yes').map(r => ({ name: r.name, email: r.email, also_coming_to_bali: r.bali === 'yes' })),
+    hong_kong: replies.filter(r => r.hong_kong === 'yes').map(r => ({ name: r.name, phone: r.phone, email: r.email, also_coming_to_bali: r.bali === 'yes' })),
     by_day: Object.keys(days).sort().map(d => ({ day: d, new_replies: days[d], running_total: (run += days[d]) })),
     songs: [{ song: 'September', requested_by: 'Amy Lee, Eric Tan', votes: 2 }, { song: 'Dancing Queen', requested_by: 'Chris Wong', votes: 1 }],
     status: [{ status: 'Off the market', replies: 2 }, { status: 'Single and ready to mingle', replies: 1 }, { status: 'Going with the flow', replies: 1 }],
