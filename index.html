@@ -688,7 +688,7 @@ footer p { color: var(--muted); max-width: 44ch; }
    the flap opens and the envelope drops away. Inside: a sage passport (gold compass) in front of the wedding pass.
    Pull the passport down and the wedding pass grows into page 1. Animated with Motion (Framer Motion's vanilla library). */
 html.ei-lock, html.ei-lock body { overflow: hidden; }
-.ei { --ei-ink: #4d5a52; position: fixed; inset: 0; z-index: 1000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none;
+.ei { --ei-ink: #4d5a52; --P: min(38.4vh, 75.4vw, 330px); --ew: calc(var(--P) * 1.14); --eh: calc(var(--P) * 1.72); position: fixed; inset: 0; z-index: 1000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none;
   background: radial-gradient(120% 90% at 50% 35%, #f5f2ea 0%, #e3ded1 100%); }
 .ei-defs { position: absolute; width: 0; height: 0; }
 .ei-tex { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -719,7 +719,7 @@ html.ei-lock, html.ei-lock body { overflow: hidden; }
 /* gold thread and plane */
 .ei-str { position: absolute; left: 0; top: 0; width: var(--ew); height: var(--eh); z-index: 5; overflow: visible; pointer-events: none; }
 .ei-str path { fill: none; stroke-linecap: round; }
-.ei-plane { position: absolute; z-index: 7; pointer-events: none; will-change: transform; filter: drop-shadow(0 3px 3px rgba(60,40,10,.38)); }
+.ei-plane { left: calc(var(--ew) * .14); top: calc(var(--eh) * .53 - var(--ew) * .216); width: calc(var(--ew) * .72); height: calc(var(--ew) * .432); position: absolute; z-index: 7; pointer-events: none; will-change: transform; filter: drop-shadow(0 3px 3px rgba(60,40,10,.38)); }
 .ei-plane svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ei-fly { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
 
